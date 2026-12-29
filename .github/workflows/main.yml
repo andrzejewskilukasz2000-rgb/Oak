@@ -1,0 +1,24 @@
+name: build
+on: [push, workflow_dispatch]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: if [ -f tafla-client.zip ]; then unzip -o tafla-client.zip; fi
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v5
+        with:
+          gradle-version: 8.12.1
+      - run: gradle build
+      - run: python3 modpack/make_mrpack.py
+      - uses: actions/upload-artifact@v7
+        with:
+          name: tafla
+          path: |
+            build/libs/*.jar
+            dist/*.mrpack
